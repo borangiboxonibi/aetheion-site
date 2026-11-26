@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050506">
 <link rel="icon" href="img/mark.png">
+<link rel="preload" href="img/mark.png" as="image">
 <title>Aetheion</title>
 <meta name="description" content="Aetheion records skilled hand work in real factories, with consent, and pairs it with native CAD files to train robots and manufacturing AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,6 +202,57 @@ footer{border-top:1px solid var(--line);padding-block:28px 40px;font-size:13px;c
 
 </head>
 <body>
+<style>
+.intro{position:fixed;inset:0;z-index:100;background:#050506;display:grid;place-items:center;pointer-events:none;animation:intro-failsafe .4s ease 2.6s forwards}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro-logo{position:absolute;opacity:0;filter:drop-shadow(0 0 0 rgba(232,137,43,0));transition:opacity .35s,filter .6s}
+.intro-logo.on{opacity:1;filter:drop-shadow(0 0 28px rgba(232,137,43,.6))}
+.intro-word{position:absolute;left:0;right:0;text-align:center;font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:13px;color:#f3f1ee;letter-spacing:.62em;padding-left:.62em;opacity:0;animation:intro-word .5s cubic-bezier(.2,.7,.2,1) .7s forwards}
+.intro-bar{position:absolute;width:140px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.intro-bar::after{content:"";display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(100deg,#f2a23a,#e8892b 45%,#ff5f3a);animation:intro-load 1.3s ease-out forwards}
+.intro.done{opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+html.seen-intro .intro{display:none}
+@keyframes intro-word{from{opacity:0;letter-spacing:1.1em}to{opacity:.9;letter-spacing:.62em}}
+@keyframes intro-load{to{transform:scaleX(1)}}
+@keyframes intro-failsafe{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}}
+</style>
+<script>
+(function(){
+var d=document.documentElement;
+try{if(sessionStorage.getItem('a_intro')){d.classList.add('seen-intro');return}sessionStorage.setItem('a_intro','1')}catch(e){}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var o=document.createElement('div');o.className='intro';o.setAttribute('aria-hidden','true');
+var c=document.createElement('canvas'),w=document.createElement('p'),b=document.createElement('div'),L=new Image();
+w.className='intro-word';w.textContent='AETHEION';b.className='intro-bar';L.className='intro-logo';L.alt='';
+o.appendChild(c);o.appendChild(L);o.appendChild(w);o.appendChild(b);d.appendChild(o);
+var x=c.getContext('2d'),started=false,gone=false;
+function bye(){if(gone)return;gone=true;o.classList.add('done');setTimeout(function(){o.remove()},560)}
+if(!x){bye();return}
+setTimeout(function(){if(!started)bye()},1200);
+L.onerror=bye;
+L.onload=function(){if(started)return;started=true;
+ var dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);
+ var dw=Math.min(W*0.42,200),dh=dw*L.naturalHeight/L.naturalWidth,ox=W/2-dw/2,oy=H/2-dh/2-30;
+ L.style.cssText='left:'+ox+'px;top:'+oy+'px;width:'+dw+'px;height:'+dh+'px';
+ w.style.top=(oy+dh+34)+'px';b.style.top=(oy+dh+64)+'px';
+ var mw=W<700?90:120,mh=Math.round(mw*L.naturalHeight/L.naturalWidth),m=document.createElement('canvas');m.width=mw;m.height=mh;
+ var g=m.getContext('2d');g.drawImage(L,0,0,mw,mh);var px=g.getImageData(0,0,mw,mh).data,P=[],k=dw/mw;
+ for(var yy=0;yy<mh;yy+=1.2)for(var xx=0;xx<mw;xx+=1.2){var i=((yy|0)*mw+(xx|0))*4;if(px[i+3]>120){var a=Math.random()*6.283,r=Math.max(W,H)*(0.35+Math.random()*0.5);
+  P.push({tx:ox+xx*k,ty:oy+yy*k,sx:W/2+Math.cos(a)*r,sy:H/2+Math.sin(a)*r,d:Math.random()*0.25,h:Math.random()})}}
+ var t0=performance.now(),T=1050;
+ function ease(t){return 1-Math.pow(1-t,3)}
+ (function f(now){var t=(now-t0)/T;x.clearRect(0,0,W,H);
+  for(var j=0;j<P.length;j++){var p=P[j],u=Math.max(0,Math.min(1,(t-p.d)/(1-0.25))),e=ease(u);
+   var px_=p.sx+(p.tx-p.sx)*e,py_=p.sy+(p.ty-p.sy)*e;
+   x.fillStyle=p.h<0.55?'rgba(232,137,43,'+(0.35+0.65*e)+')':(p.h<0.8?'rgba(255,95,58,'+(0.3+0.6*e)+')':'rgba(243,241,238,'+(0.3+0.7*e)+')');
+   x.fillRect(px_,py_,1.6,1.6)}
+  if(t<1)requestAnimationFrame(f);else{L.classList.add('on');c.style.transition='opacity .4s';c.style.opacity='0';setTimeout(bye,650)}
+ })(t0);
+};
+L.src='img/mark.png';
+})();
+</script>
 <div class="progress" id="progress"></div>
 
 <header class="site" id="top">
